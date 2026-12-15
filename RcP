@@ -1,0 +1,102 @@
+
+package com.rcp.app
+
+import android.os.Bundle
+import android.widget.TextView
+import android.widget.LinearLayout
+import android.graphics.Color
+import android.view.Gravity
+import android.view.View
+import android.graphics.Typeface
+import androidx.activity.ComponentActivity
+
+class MainActivity : ComponentActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        window.statusBarColor = Color.rgb(10, 10, 14)
+        window.navigationBarColor = Color.rgb(10, 10, 14)
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(22, 25, 22, 20)
+            setBackgroundColor(Color.rgb(10, 10, 14))
+        }
+
+        fun text(value: String, size: Float): TextView {
+            return TextView(this).apply {
+                text = value
+                textSize = size
+                setTextColor(Color.WHITE)
+                setPadding(0, 12, 0, 12)
+            }
+        }
+
+        root.addView(text("RcP", 32f))
+        root.addView(text("Sürüş ekranı", 15f))
+
+        val clock = text("", 25f)
+        root.addView(clock)
+
+        val date = text("Hoş geldiniz", 15f)
+        root.addView(date)
+
+        root.addView(text("━━━━━━━━━━━━━━━━━━", 15f))
+
+        val grid = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+
+        fun tile(name: String, description: String) {
+            val card = TextView(this).apply {
+                text = "$name\n$description"
+                textSize = 17f
+                setTextColor(Color.WHITE)
+                setPadding(18, 18, 18, 18)
+                setBackgroundColor(Color.rgb(29, 31, 39))
+                gravity = Gravity.CENTER_VERTICAL
+            }
+
+            val params = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 85
+            )
+            params.setMargins(0, 7, 0, 7)
+            grid.addView(card, params)
+        }
+
+        tile("🗺️  Navigasyon", "Harita ve yol tarifi")
+        tile("🎵  Müzik", "Müzik kontrolü")
+        tile("📱  Uygulamalar", "Uygulama kısayolları")
+        tile("🔊  Ses kontrolü", "Ses ayarları")
+        tile("🔋  Telefon", "Pil durumu ve bildirimler")
+        tile("🚘  Araç bilgileri", "Araç bilgileri")
+        tile("🔵  Bluetooth", "Bağlantı durumu")
+        tile("📺  Ekran yansıtma", "Telefon ekranını bağla")
+
+        root.addView(grid)
+
+        val scroll = android.widget.ScrollView(this)
+        scroll.addView(root)
+        setContentView(scroll)
+
+        val handler = android.os.Handler(mainLooper)
+        val update = object : Runnable {
+            override fun run() {
+                val now = java.text.SimpleDateFormat(
+                    "HH:mm", java.util.Locale.getDefault()
+                ).format(java.util.Date())
+
+                clock.text = now
+
+                date.text = java.text.SimpleDateFormat(
+                    "dd MMMM yyyy",
+                    java.util.Locale("tr", "TR")
+                ).format(java.util.Date())
+
+                handler.postDelayed(this, 1000)
+            }
+        }
+        handler.post(update)
+    }
+}
